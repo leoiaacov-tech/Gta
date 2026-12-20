@@ -1,0 +1,29 @@
+name: Build EBOOT
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Compilar con pspdev
+        run: |
+          docker run --rm -v "$PWD:/source" -w /source pspdev/pspdev:latest sh -c 'mkdir -p build && cd build && psp-cmake .. && make'
+
+      - name: Preparar archivos
+        run: |
+          ls -la build
+          cp build/EBOOT.PBP MundoAbierto.pbp
+
+      - name: Subir resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: MundoAbierto-PSP
+          path: |
+            build/EBOOT.PBP
+            MundoAbierto.pbp
